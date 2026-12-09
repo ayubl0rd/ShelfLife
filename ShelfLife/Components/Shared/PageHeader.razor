@@ -1,0 +1,24 @@
+@* Breadcrumb + H1 + subtitle used at the top of every normal page. Also sets the browser tab title. *@
+<PageTitle>@($"{Crumb ?? Title} | ShelfLife")</PageTitle>
+
+<div class="page-header">
+<nav class="page-crumbs" aria-label="Breadcrumb">
+    <a href="">Home</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">@(Crumb ?? Title)</span>
+</nav>
+
+<h1 class="page-title">@Title</h1>
+@if (!string.IsNullOrWhiteSpace(Subtitle))
+{
+    <p class="page-subtitle">@Subtitle</p>
+}
+</div>
+
+@code {
+    // Big friendly heading, e.g. "From our shelf to yours".
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+
+    // Short name for the breadcrumb and browser tab, e.g. "Delivery & conditions".
+    [Parameter] public string? Crumb { get; set; }
+
+    [Parameter] public string? Subtitle { get; set; }
+}

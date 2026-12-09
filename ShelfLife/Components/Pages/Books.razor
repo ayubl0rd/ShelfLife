@@ -1,0 +1,16 @@
+@page "/books"
+
+<div class="site-container page fade-in">
+    <PageHeader Title="Browse books" Crumb="Browse books" />
+
+    <SkeletonNotice GanttTask="Browse, search, filters and book details"
+                    Weeks="Weeks 8 to 10"
+                    Blocks="4"
+                    Planned="@(new[]
+        {
+            "Show all books as cards, 12 per page",
+            "Search by title, author or ISBN",
+            "Filter by category, condition (including all pre-loved copies) and price",
+            "Sort by newest, price or title"
+        })" />
+</div>

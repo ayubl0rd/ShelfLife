@@ -1,0 +1,15 @@
+@page "/profile"
+@attribute [Authorize]
+
+<div class="site-container page fade-in">
+    <PageHeader Title="My profile" Crumb="My profile" />
+
+    <SkeletonNotice GanttTask="Admin user list: change role, lock and unlock"
+                    Weeks="Weeks 5 to 6"
+                    Blocks="2"
+                    Planned="@(new[]
+        {
+            "Show and update the customer’s name and email",
+            "Link to change password"
+        })" />
+</div>

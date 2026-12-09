@@ -1,0 +1,20 @@
+@page "/orders/{OrderId:int}"
+@attribute [Authorize]
+
+<div class="site-container page fade-in">
+    <PageHeader Title="Order details" Crumb="Order details" />
+
+    <SkeletonNotice GanttTask="Orders: history, cancel and admin status updates"
+                    Weeks="Weeks 9 to 11"
+                    Blocks="2"
+                    Planned="@(new[]
+        {
+            "Show the books, prices and delivery address for one order",
+            "Show the order’s status from Pending to Delivered",
+            "Let the customer cancel a Pending or Paid order"
+        })" />
+</div>
+
+@code {
+    [Parameter] public int OrderId { get; set; }
+}

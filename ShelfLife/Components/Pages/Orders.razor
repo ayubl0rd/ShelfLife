@@ -1,0 +1,15 @@
+@page "/orders"
+@attribute [Authorize]
+
+<div class="site-container page fade-in">
+    <PageHeader Title="My orders" Crumb="My orders" />
+
+    <SkeletonNotice GanttTask="Orders: history, cancel and admin status updates"
+                    Weeks="Weeks 9 to 11"
+                    Blocks="3"
+                    Planned="@(new[]
+        {
+            "List the customer’s orders, newest first",
+            "Show each order’s number, date, status and total"
+        })" />
+</div>

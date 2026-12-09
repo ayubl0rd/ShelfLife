@@ -1,0 +1,15 @@
+@using System.Globalization
+@* Draws one Lucide icon as inline SVG. Example: <Icon Name="search" Size="16" /> *@
+<svg xmlns="http://www.w3.org/2000/svg" width="@Size" height="@Size" viewBox="0 0 24 24"
+     fill="@(Filled ? "currentColor" : "none")" stroke="currentColor"
+     stroke-width="@StrokeWidth.ToString(CultureInfo.InvariantCulture)"
+     stroke-linecap="round" stroke-linejoin="round"
+     class="icon @Class" aria-hidden="true" focusable="false">@IconPaths.Get(Name)</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+    [Parameter] public int Size { get; set; } = 16;
+    [Parameter] public double StrokeWidth { get; set; } = 2;
+    [Parameter] public bool Filled { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

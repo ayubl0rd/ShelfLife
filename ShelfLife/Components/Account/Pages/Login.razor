@@ -1,0 +1,131 @@
+@page "/Account/Login"
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@using ShelfLife.Data
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ILogger<Login> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+@* Restyled from the Identity template (ShelfLife design: centred card, 448px wide).
+   The sign-in logic is the template's, minus passkeys and external logins (not used by ShelfLife). *@
+<PageTitle>Log in | ShelfLife</PageTitle>
+
+<div class="site-container page">
+    <div class="auth-card">
+        <div class="auth-head">
+            <Icon Name="book-open" Size="36" StrokeWidth="1.2" />
+            <h1 class="page-title">Welcome back</h1>
+            <p class="page-subtitle">Log in to see your bag, orders and reviews.</p>
+        </div>
+
+        <StatusMessage Message="@errorMessage" />
+
+        <EditForm EditContext="editContext" method="post" OnSubmit="LoginUser" FormName="login" class="auth-form">
+            <DataAnnotationsValidator />
+
+            <div class="form-field">
+                <label for="Input.Email">Email</label>
+                <InputText @bind-Value="Input.Email" id="Input.Email" type="email" autocomplete="username" aria-required="true" placeholder="you@example.com" />
+                <ValidationMessage For="() => Input.Email" />
+            </div>
+
+            <div class="form-field">
+                <label for="Input.Password">Password</label>
+                <div class="password-field">
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" data-password autocomplete="current-password" aria-required="true" />
+                    <PasswordToggle />
+                </div>
+                <ValidationMessage For="() => Input.Password" />
+            </div>
+
+            <label class="check-field">
+                <InputCheckbox @bind-Value="Input.RememberMe" />
+                Keep me logged in on this device
+            </label>
+
+            <button type="submit" class="sl-btn sl-btn--primary auth-submit">Log in</button>
+        </EditForm>
+
+        <p class="auth-switch">
+            New to ShelfLife?
+            <a class="text-link" href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Create an account</a>
+        </p>
+    </div>
+</div>
+
+@code {
+    private string? errorMessage;
+    private EditContext editContext = default!;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        editContext = new EditContext(Input);
+
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            // Clear the existing external cookie to ensure a clean login process
+            await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        }
+    }
+
+    public async Task LoginUser()
+    {
+        if (!editContext.Validate())
+        {
+            return;
+        }
+
+        // Failed passwords don't lock the account (lockoutOnFailure: false).
+        // Accounts locked by an admin (Admin > Users > Lock) are still refused: IsLockedOut below.
+        var result = await SignInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+        if (result.Succeeded)
+        {
+            Logger.LogInformation("User logged in.");
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+        else if (result.RequiresTwoFactor)
+        {
+            RedirectManager.RedirectTo(
+                "Account/LoginWith2fa",
+                new() { ["returnUrl"] = ReturnUrl, ["rememberMe"] = Input.RememberMe });
+        }
+        else if (result.IsLockedOut)
+        {
+            Logger.LogWarning("User account locked out.");
+            RedirectManager.RedirectTo("Account/Lockout");
+        }
+        else
+        {
+            errorMessage = "Error: That email and password don't match. Please try again.";
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "Please enter your email.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Please enter your password.")]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        public bool RememberMe { get; set; }
+    }
+}

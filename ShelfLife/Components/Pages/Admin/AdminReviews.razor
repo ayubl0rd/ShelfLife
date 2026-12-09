@@ -1,0 +1,15 @@
+@page "/admin/reviews"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+
+<div class="site-container page fade-in">
+    <AdminHeader Section="AdminSection.Reviews" Title="Reviews" />
+
+    <SkeletonNotice GanttTask="Reviews: write, edit, delete and admin hide"
+                    Weeks="Weeks 10 to 12"
+                    Blocks="3"
+                    Planned="@(new[]
+        {
+            "List all customer reviews",
+            "Hide, show or delete a review"
+        })" />
+</div>

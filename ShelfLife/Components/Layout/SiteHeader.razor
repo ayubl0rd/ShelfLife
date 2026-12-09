@@ -1,0 +1,120 @@
+@using Microsoft.AspNetCore.WebUtilities
+@inject NavigationManager Navigation
+
+@* 1. Green announcement banner *@
+<div class="announcement">
+    <span>A little less spent. A lot more read.</span>
+    <span class="announcement-extra">
+        <span class="announcement-divider" aria-hidden="true">|</span>Free Singapore delivery on orders S$30+
+    </span>
+</div>
+
+<header class="site-header">
+    @* Hidden checkbox that opens/closes the menu on phones (CSS only, no JavaScript needed). *@
+    <input type="checkbox" id="nav-toggle" class="nav-toggle" />
+
+    @* 2. Logo, search, account, bag *@
+    <div class="site-container header-bar">
+        <a class="site-logo" href="" aria-label="ShelfLife home">
+            <Icon Name="book-open" Size="28" StrokeWidth="1.5" />
+            <span>ShelfLife</span><span class="site-logo-dot">.</span>
+        </a>
+
+        <form class="header-search" action="books" method="get" role="search">
+            <label for="header-search-input" class="visually-hidden">Search books</label>
+            <Icon Name="search" Class="header-search-icon" />
+            <input id="header-search-input" type="search" name="q" placeholder="Search by title, author or ISBN…" />
+        </form>
+
+        <div class="header-actions">
+            <AuthorizeView>
+                <Authorized>
+                    <details class="account-menu">
+                        <summary class="header-link">
+                            <Icon Name="user-round" Size="20" />
+                            <span class="header-label">My account</span>
+                            <Icon Name="chevron-down" Size="14" />
+                        </summary>
+                        <div class="account-menu-panel">
+                            <p class="account-menu-email">@context.User.Identity?.Name</p>
+                            <a href="orders"><Icon Name="package" /> My orders</a>
+                            <a href="profile"><Icon Name="user-round" /> My profile</a>
+                            <AuthorizeView Roles="@AppRoles.Admin" Context="adminAuth">
+                                <a href="admin"><Icon Name="layout-dashboard" /> Admin dashboard</a>
+                            </AuthorizeView>
+                            <hr />
+                            <form action="Account/Logout" method="post">
+                                <AntiforgeryToken />
+                                <input type="hidden" name="ReturnUrl" value="" />
+                                <button type="submit"><Icon Name="log-out" /> Log out</button>
+                            </form>
+                        </div>
+                    </details>
+                </Authorized>
+                <NotAuthorized>
+                    <a class="header-link" href="Account/Login">
+                        <Icon Name="user-round" Size="20" />
+                        <span class="header-label">Log in / Register</span>
+                    </a>
+                </NotAuthorized>
+            </AuthorizeView>
+
+            <span class="header-divider" aria-hidden="true"></span>
+
+            <a class="header-link" href="cart">
+                <Icon Name="shopping-bag" Size="20" />
+                <span class="header-label">My bag</span>
+            </a>
+
+            <label for="nav-toggle" class="nav-toggle-button" title="Menu">
+                <Icon Name="menu" />
+                <span class="visually-hidden">Open or close the menu</span>
+            </label>
+        </div>
+    </div>
+
+    @* 3. Main navigation *@
+    <nav class="site-nav" aria-label="Main">
+        <div class="site-container site-nav-inner">
+            <a href="" class="@ActiveClass(NavSection.Home)" aria-current="@AriaCurrent(NavSection.Home)">Home</a>
+            <a href="books" class="@ActiveClass(NavSection.Browse)" aria-current="@AriaCurrent(NavSection.Browse)">Browse books</a>
+            <a href="books?condition=pre-loved" class="@ActiveClass(NavSection.PreLoved)" aria-current="@AriaCurrent(NavSection.PreLoved)">
+                Pre-loved treasures <Icon Name="leaf" Size="14" Class="text-primary" />
+            </a>
+            <a href="books?category=Textbooks" class="@ActiveClass(NavSection.Textbooks)" aria-current="@AriaCurrent(NavSection.Textbooks)">Textbooks &amp; study guides</a>
+            <a href="about" class="@ActiveClass(NavSection.About)" aria-current="@AriaCurrent(NavSection.About)">Our story</a>
+            <span class="site-nav-note"><Icon Name="truck" /> From our shelf to yours</span>
+        </div>
+    </nav>
+</header>
+
+@code {
+    private enum NavSection { None, Home, Browse, PreLoved, Textbooks, About }
+
+    // Works out which menu link should be highlighted from the current URL.
+    // Fixes the Lovable bug where "Browse books" stayed highlighted for Pre-loved and Textbooks.
+    private NavSection Current
+    {
+        get
+        {
+            var relative = Navigation.ToBaseRelativePath(Navigation.Uri);
+            var path = relative.Split('?', '#')[0].Trim('/').ToLowerInvariant();
+            var query = QueryHelpers.ParseQuery(new Uri(Navigation.Uri).Query);
+
+            if (path == "") return NavSection.Home;
+            if (path == "about") return NavSection.About;
+            if (path == "books")
+            {
+                if (query.TryGetValue("condition", out var condition) && condition == "pre-loved") return NavSection.PreLoved;
+                if (query.TryGetValue("category", out var category) &&
+                    string.Equals(category, "Textbooks", StringComparison.OrdinalIgnoreCase)) return NavSection.Textbooks;
+                return NavSection.Browse;
+            }
+            if (path.StartsWith("books/")) return NavSection.Browse;   // a book's details page
+            return NavSection.None;
+        }
+    }
+
+    private string? ActiveClass(NavSection section) => Current == section ? "active" : null;
+    private string? AriaCurrent(NavSection section) => Current == section ? "page" : null;
+}

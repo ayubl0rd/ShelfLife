@@ -1,0 +1,25 @@
+@inherits LayoutComponentBase
+@layout ShelfLife.Components.Layout.MainLayout
+
+@* Layout for Identity's "Manage your account" pages (change password, email...),
+   inside ShelfLife's page container. The pages themselves are the template's. *@
+<div class="site-container page manage-page">
+    <div class="page-header">
+        <nav class="page-crumbs" aria-label="Breadcrumb">
+            <a href="">Home</a><span class="sep" aria-hidden="true">/</span>
+            <a href="profile">My account</a><span class="sep" aria-hidden="true">/</span>
+            <span aria-current="page">Settings</span>
+        </nav>
+        <h1 class="page-title">Account settings</h1>
+        <p class="page-subtitle"><a class="text-link" href="profile"><Icon Name="arrow-left" Size="14" /> Back to my account</a></p>
+    </div>
+
+    <div class="manage-layout">
+        <aside class="manage-nav">
+            <ManageNavMenu />
+        </aside>
+        <div class="manage-body">
+            @Body
+        </div>
+    </div>
+</div>

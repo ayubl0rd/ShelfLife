@@ -1,0 +1,20 @@
+@page "/admin/orders/{OrderId:int}"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+
+<div class="site-container page fade-in">
+    <AdminHeader Section="AdminSection.Orders" Title="Order details" />
+
+    <SkeletonNotice GanttTask="Orders: history, cancel and admin status updates"
+                    Weeks="Weeks 9 to 11"
+                    Blocks="2"
+                    Planned="@(new[]
+        {
+            "Show one order’s books, customer and delivery address",
+            "Move the order to its next status: Paid, Shipped or Delivered",
+            "Cancel a Pending or Paid order and return its stock"
+        })" />
+</div>
+
+@code {
+    [Parameter] public int OrderId { get; set; }
+}

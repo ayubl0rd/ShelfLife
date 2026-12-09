@@ -1,0 +1,38 @@
+@* Placeholder used by every "skeleton" page: the page and its route exist,
+   but the real content is built later in the Gantt chart. *@
+<section class="skeleton-notice" aria-label="Page not built yet">
+    <p class="skeleton-badge">Skeleton page · @Weeks</p>
+    <p class="skeleton-task">Gantt chart task: <strong>@GanttTask</strong></p>
+
+    @if (Planned.Length > 0)
+    {
+        <p class="skeleton-subhead">This page will:</p>
+        <ul class="skeleton-list">
+            @foreach (var item in Planned)
+            {
+                <li>@item</li>
+            }
+        </ul>
+    }
+</section>
+
+<div class="skeleton-blocks" aria-hidden="true">
+    @for (var i = 0; i < Blocks; i++)
+    {
+        <div class="skeleton-block"></div>
+    }
+</div>
+
+@code {
+    // The matching task name in the Gantt chart, e.g. "Bag (cart) and checkout".
+    [Parameter, EditorRequired] public string GanttTask { get; set; } = string.Empty;
+
+    // When it is planned, e.g. "Weeks 8 to 11".
+    [Parameter, EditorRequired] public string Weeks { get; set; } = string.Empty;
+
+    // What the finished page will do.
+    [Parameter] public string[] Planned { get; set; } = [];
+
+    // Number of grey placeholder boxes to show under the notice.
+    [Parameter] public int Blocks { get; set; } = 3;
+}

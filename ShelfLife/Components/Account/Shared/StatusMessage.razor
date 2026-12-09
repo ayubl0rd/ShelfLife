@@ -1,0 +1,30 @@
+@* Messages from Identity pages (e.g. "Your password has been changed."), in ShelfLife's notice style. *@
+@if (!string.IsNullOrEmpty(DisplayMessage))
+{
+    var isError = DisplayMessage.StartsWith("Error");
+    <p class="notice @(isError ? "notice--error" : "notice--success")" role="@(isError ? "alert" : "status")">
+        <Icon Name="@(isError ? "x" : "check")" /> @(isError ? DisplayMessage["Error:".Length..].Trim() : DisplayMessage)
+    </p>
+}
+
+@code {
+    private string? messageFromCookie;
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private string? DisplayMessage => Message ?? messageFromCookie;
+
+    protected override void OnInitialized()
+    {
+        messageFromCookie = HttpContext.Request.Cookies[IdentityRedirectManager.StatusCookieName];
+
+        if (messageFromCookie is not null)
+        {
+            HttpContext.Response.Cookies.Delete(IdentityRedirectManager.StatusCookieName);
+        }
+    }
+}

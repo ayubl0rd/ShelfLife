@@ -1,0 +1,16 @@
+@page "/cart"
+@attribute [Authorize]
+
+<div class="site-container page fade-in">
+    <PageHeader Title="My bag" Crumb="My bag" />
+
+    <SkeletonNotice GanttTask="Bag (cart) and checkout"
+                    Weeks="Weeks 8 to 11"
+                    Blocks="3"
+                    Planned="@(new[]
+        {
+            "List each copy in the bag with today’s price",
+            "Change quantity (1 to 10 per copy) or remove a copy",
+            "Show the subtotal, delivery fee (free from S$30) and total"
+        })" />
+</div>

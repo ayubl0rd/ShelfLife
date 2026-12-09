@@ -1,0 +1,16 @@
+@page "/checkout"
+@attribute [Authorize]
+
+<div class="site-container page fade-in">
+    <PageHeader Title="Checkout" Crumb="Checkout" />
+
+    <SkeletonNotice GanttTask="Bag (cart) and checkout"
+                    Weeks="Weeks 8 to 11"
+                    Blocks="3"
+                    Planned="@(new[]
+        {
+            "Collect the Singapore delivery address with a 6-digit postal code",
+            "Choose simulated card or simulated PayNow",
+            "Place the order in one database transaction so stock is never oversold"
+        })" />
+</div>

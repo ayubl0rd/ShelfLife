@@ -1,0 +1,16 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+
+<div class="site-container page fade-in">
+    <AdminHeader Section="AdminSection.Users" Title="Users" />
+
+    <SkeletonNotice GanttTask="Admin user list: change role, lock and unlock"
+                    Weeks="Weeks 5 to 6"
+                    Blocks="3"
+                    Planned="@(new[]
+        {
+            "List all users with their role",
+            "Change a user between Customer and Admin",
+            "Lock or unlock an account"
+        })" />
+</div>

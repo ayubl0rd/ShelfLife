@@ -1,0 +1,16 @@
+@page "/admin/books"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+
+<div class="site-container page fade-in">
+    <AdminHeader Section="AdminSection.Books" Title="Books" />
+
+    <SkeletonNotice GanttTask="Book and Category CRUD"
+                    Weeks="Weeks 5 to 8"
+                    Blocks="3"
+                    Planned="@(new[]
+        {
+            "List all books with search",
+            "Link to add a new book or edit an existing one",
+            "Delete a book, or hide it if it has order history"
+        })" />
+</div>

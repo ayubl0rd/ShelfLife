@@ -1,0 +1,97 @@
+@page "/"
+
+<PageTitle>ShelfLife — Great Stories, Another Chapter</PageTitle>
+
+<div class="fade-in">
+    @* ---------- Hero with call to action (working) ---------- *@
+    <section class="hero">
+        <img class="hero-image" src="images/hero.webp" alt="" />
+        <div class="site-container hero-content">
+            <p class="hero-eyebrow"><span class="hero-eyebrow-line" aria-hidden="true"></span>GOOD BOOKS. NEW BEGINNINGS.</p>
+            <h1 class="hero-title">Great stories deserve <em>another chapter.</em></h1>
+            <p class="hero-text">Discover new and pre-loved books at prices that make reading more accessible.</p>
+            <div class="hero-actions">
+                <a class="sl-btn sl-btn--primary sl-btn--lg" href="books">Find your next read <Icon Name="arrow-right" /></a>
+                <a class="sl-btn sl-btn--outline sl-btn--lg" href="books?condition=pre-loved">Explore pre-loved</a>
+            </div>
+            <p class="hero-tagline"><Icon Name="leaf" /> Kind to your wallet. Kinder to the planet.</p>
+        </div>
+    </section>
+
+    @* ---------- Feature strip (working) ---------- *@
+    <section class="feature-strip" aria-label="Why ShelfLife">
+        <div class="site-container feature-grid">
+            <div class="feature"><Icon Name="leaf" Size="24" StrokeWidth="1.4" /><div><p class="feature-title">New &amp; pre-loved</p><p class="feature-text">Good reads, every condition</p></div></div>
+            <div class="feature"><Icon Name="shield-check" Size="24" StrokeWidth="1.4" /><div><p class="feature-title">Thoughtfully checked</p><p class="feature-text">Honest condition, no surprises</p></div></div>
+            <div class="feature"><Icon Name="truck" Size="24" StrokeWidth="1.4" /><div><p class="feature-title">Delivered in Singapore</p><p class="feature-text">Free delivery on orders S$30+</p></div></div>
+            <div class="feature"><Icon Name="heart" Size="24" StrokeWidth="1.4" /><div><p class="feature-title">Student-friendly prices</p><p class="feature-text">More stories for less</p></div></div>
+        </div>
+    </section>
+
+    @* ---------- Category tiles (working, from the seed data) ---------- *@
+    <section class="site-container home-categories">
+        <div class="section-head">
+            <h2 class="section-title">Which shelf are you exploring?</h2>
+            <a class="section-link" href="books">All categories <Icon Name="arrow-right" /></a>
+        </div>
+        <div class="category-grid">
+            @foreach (var category in CatalogSeed.Categories)
+            {
+                <a class="category-tile" href="@($"books?category={Uri.EscapeDataString(category.Name)}")">
+                    <span class="category-icon"><Icon Name="@CategoryIcon(category.Name)" Size="20" StrokeWidth="1.5" /></span>
+                    <span>
+                        <span class="category-name">@category.Name</span>
+                        <span class="category-caption">@category.Description</span>
+                    </span>
+                </a>
+            }
+        </div>
+    </section>
+
+    @* ---------- Featured books (placeholder until the catalogue is built) ---------- *@
+    <section class="site-container home-section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Fresh on our shelves</p>
+                <h2 class="section-title">Your next favourite is here</h2>
+                <p class="section-subtitle">The newest books will appear here once browsing is built (Weeks 8 to 10).</p>
+            </div>
+            <a class="section-link" href="books">View all books <Icon Name="arrow-right" /></a>
+        </div>
+        <div class="book-grid" aria-hidden="true">
+            @for (var i = 0; i < 4; i++)
+            {
+                <div class="skeleton-card">
+                    <div class="skeleton-cover"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line skeleton-line--short"></div>
+                </div>
+            }
+        </div>
+    </section>
+
+    @* ---------- Pre-loved promo band (working) ---------- *@
+    <section class="promo-band">
+        <div class="site-container promo-inner">
+            <div>
+                <p class="promo-eyebrow"><Icon Name="leaf" /> A LITTLE WEAR. A LOT OF WONDER.</p>
+                <h2 class="section-title text-primary">Pre-loved books. Still full of life.</h2>
+                <p class="promo-text">A pencilled note, a well-turned page, a story worth passing on.</p>
+            </div>
+            <a class="sl-btn sl-btn--primary" href="books?condition=pre-loved">Shop pre-loved <Icon Name="arrow-right" /></a>
+        </div>
+    </section>
+</div>
+
+@code {
+    // Icon for each category tile.
+    private static string CategoryIcon(string categoryName) => categoryName switch
+    {
+        "Fiction" => "book-open",
+        "Non-Fiction" => "sparkles",
+        "Textbooks" => "graduation-cap",
+        "Study Guides" => "pencil-ruler",
+        "Children's Books" => "heart",
+        _ => "book-open"
+    };
+}

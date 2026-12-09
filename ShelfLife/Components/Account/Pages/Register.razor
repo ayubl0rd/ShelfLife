@@ -1,0 +1,180 @@
+@page "/Account/Register"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using ShelfLife.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IUserStore<ApplicationUser> UserStore
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IEmailSender<ApplicationUser> EmailSender
+@inject ILogger<Register> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+@* Restyled from the Identity template (ShelfLife design: name, email, password, confirm).
+   New accounts get the Customer role. Password rules match Program.cs (8+, upper, lower, digit). *@
+<PageTitle>Create an account | ShelfLife</PageTitle>
+
+<div class="site-container page">
+    <div class="auth-card">
+        <div class="auth-head">
+            <Icon Name="book-open" Size="36" StrokeWidth="1.2" />
+            <h1 class="page-title">Join ShelfLife</h1>
+            <p class="page-subtitle">Create an account to check out, track orders and review books.</p>
+        </div>
+
+        <StatusMessage Message="@Message" />
+
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register" class="auth-form">
+            <DataAnnotationsValidator />
+
+            <div class="form-field">
+                <label for="Input.FullName">Full name</label>
+                <InputText @bind-Value="Input.FullName" id="Input.FullName" autocomplete="name" aria-required="true" />
+                <ValidationMessage For="() => Input.FullName" />
+            </div>
+
+            <div class="form-field">
+                <label for="Input.Email">Email</label>
+                <InputText @bind-Value="Input.Email" id="Input.Email" type="email" autocomplete="username" aria-required="true" placeholder="you@example.com" />
+                <ValidationMessage For="() => Input.Email" />
+            </div>
+
+            <div class="form-field">
+                <label for="Input.Password">Password</label>
+                <div class="password-field">
+                    <InputText type="password" @bind-Value="Input.Password" id="Input.Password" data-password autocomplete="new-password" aria-required="true" aria-describedby="password-help" />
+                    <PasswordToggle />
+                </div>
+                <span id="password-help" class="field-help">8+ characters, uppercase, lowercase and a number.</span>
+                <ValidationMessage For="() => Input.Password" />
+            </div>
+
+            <div class="form-field">
+                <label for="Input.ConfirmPassword">Confirm password</label>
+                <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" data-password autocomplete="new-password" aria-required="true" />
+                <ValidationMessage For="() => Input.ConfirmPassword" />
+            </div>
+
+            <button type="submit" class="sl-btn sl-btn--primary auth-submit">Create account</button>
+        </EditForm>
+
+        <p class="auth-switch">
+            Already have an account?
+            <a class="text-link" href="@(NavigationManager.GetUriWithQueryParameters("Account/Login", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Log in</a>
+        </p>
+    </div>
+</div>
+
+@code {
+    private IEnumerable<IdentityError>? identityErrors;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    // Friendlier text for the most common problem; otherwise Identity's own message.
+    private string? Message => identityErrors is null ? null :
+        "Error: " + string.Join(" ", identityErrors.Select(error =>
+            error.Code is "DuplicateUserName" or "DuplicateEmail"
+                ? "An account with this email already exists. Try logging in instead."
+                : error.Description).Distinct());
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+    }
+
+    public async Task RegisterUser(EditContext editContext)
+    {
+        var user = CreateUser();
+        user.FullName = Input.FullName.Trim();
+
+        await UserStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
+        var emailStore = GetEmailStore();
+        await emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+        var result = await UserManager.CreateAsync(user, Input.Password);
+
+        if (!result.Succeeded)
+        {
+            identityErrors = result.Errors;
+            return;
+        }
+
+        Logger.LogInformation("User created a new account with password.");
+
+        // Every new account is a customer (admins are made on Admin > Users).
+        await UserManager.AddToRoleAsync(user, AppRoles.Customer);
+
+        var userId = await UserManager.GetUserIdAsync(user);
+        var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
+        code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+        var callbackUrl = NavigationManager.GetUriWithQueryParameters(
+            NavigationManager.ToAbsoluteUri("Account/ConfirmEmail").AbsoluteUri,
+            new Dictionary<string, object?> { ["userId"] = userId, ["code"] = code, ["returnUrl"] = ReturnUrl });
+
+        await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
+
+        if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        {
+            RedirectManager.RedirectTo(
+                "Account/RegisterConfirmation",
+                new() { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl });
+        }
+        else
+        {
+            await SignInManager.SignInAsync(user, isPersistent: false);
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+    }
+
+    private ApplicationUser CreateUser()
+    {
+        try
+        {
+            return Activator.CreateInstance<ApplicationUser>();
+        }
+        catch
+        {
+            throw new InvalidOperationException($"Can't create an instance of '{nameof(ApplicationUser)}'. " +
+                $"Ensure that '{nameof(ApplicationUser)}' is not an abstract class and has a parameterless constructor.");
+        }
+    }
+
+    private IUserEmailStore<ApplicationUser> GetEmailStore()
+    {
+        if (!UserManager.SupportsUserEmail)
+        {
+            throw new NotSupportedException("The default UI requires a user store with email support.");
+        }
+        return (IUserEmailStore<ApplicationUser>)UserStore;
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "Please enter your name.")]
+        [StringLength(100, ErrorMessage = "Your name can be at most 100 characters.")]
+        public string FullName { get; set; } = "";
+
+        [Required(ErrorMessage = "Please enter your email.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Please choose a password.")]
+        [StringLength(100, ErrorMessage = "Your password must be 8 to 100 characters.", MinimumLength = 8)]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$",
+            ErrorMessage = "Use at least one uppercase letter, one lowercase letter and one number.")]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Compare("Password", ErrorMessage = "The two passwords don't match.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

@@ -1,0 +1,13 @@
+@page "/Account/AccessDenied"
+
+@* Shown when a logged-in customer opens a staff-only page (e.g. /admin). *@
+<PageTitle>Staff only | ShelfLife</PageTitle>
+
+<div class="site-container page">
+    <div class="empty-state">
+        <Icon Name="lock" Size="48" StrokeWidth="1" />
+        <h1>This page is for ShelfLife staff</h1>
+        <p>Your account doesn't have access to it.</p>
+        <a class="sl-btn sl-btn--primary" href="">Back to the shop <Icon Name="arrow-right" /></a>
+    </div>
+</div>

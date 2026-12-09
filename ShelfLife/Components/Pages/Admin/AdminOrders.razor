@@ -1,0 +1,15 @@
+@page "/admin/orders"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+
+<div class="site-container page fade-in">
+    <AdminHeader Section="AdminSection.Orders" Title="Orders" />
+
+    <SkeletonNotice GanttTask="Orders: history, cancel and admin status updates"
+                    Weeks="Weeks 9 to 11"
+                    Blocks="3"
+                    Planned="@(new[]
+        {
+            "List all orders and filter them by status",
+            "Link to each order’s details"
+        })" />
+</div>

@@ -1,0 +1,15 @@
+@page "/admin/categories"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+
+<div class="site-container page fade-in">
+    <AdminHeader Section="AdminSection.Categories" Title="Categories" />
+
+    <SkeletonNotice GanttTask="Book and Category CRUD"
+                    Weeks="Weeks 5 to 8"
+                    Blocks="2"
+                    Planned="@(new[]
+        {
+            "List, add and rename categories",
+            "Delete a category only when it has no books"
+        })" />
+</div>

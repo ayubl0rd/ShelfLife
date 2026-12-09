@@ -1,0 +1,51 @@
+@* Top of every admin page: breadcrumb, heading and the admin tabs.
+   Tab style from the Lovable design: active tab = 2px primary underline + primary text. *@
+<PageTitle>@($"{Title} | Admin | ShelfLife")</PageTitle>
+
+<div class="page-header admin-header">
+    <nav class="page-crumbs" aria-label="Breadcrumb">
+        <a href="">Home</a><span class="sep" aria-hidden="true">/</span>
+        @if (Section == AdminSection.Dashboard && Crumb is null)
+        {
+            <span aria-current="page">Admin</span>
+        }
+        else
+        {
+            <a href="admin">Admin</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">@(Crumb ?? Title)</span>
+        }
+    </nav>
+    <h1 class="page-title">@Title</h1>
+    @if (!string.IsNullOrWhiteSpace(Subtitle))
+    {
+        <p class="page-subtitle">@Subtitle</p>
+    }
+</div>
+
+<nav class="admin-tabs" aria-label="Admin sections">
+    @foreach (var (section, href, label, icon) in Tabs)
+    {
+        <a href="@href" class="@(section == Section ? "active" : null)" aria-current="@(section == Section ? "page" : null)">
+            <Icon Name="@icon" /> @label
+        </a>
+    }
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public AdminSection Section { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Subtitle { get; set; }
+
+    // Breadcrumb text when it should differ from the title (e.g. "SL-000012").
+    [Parameter] public string? Crumb { get; set; }
+
+    private static readonly (AdminSection, string, string, string)[] Tabs =
+    [
+        (AdminSection.Dashboard, "admin", "Dashboard", "layout-dashboard"),
+        (AdminSection.Orders, "admin/orders", "Orders", "receipt"),
+        (AdminSection.Inventory, "admin/inventory", "Stock", "warehouse"),
+        (AdminSection.Books, "admin/books", "Books", "library"),
+        (AdminSection.Categories, "admin/categories", "Categories", "tag"),
+        (AdminSection.Reviews, "admin/reviews", "Reviews", "star"),
+        (AdminSection.Users, "admin/users", "Users", "users")
+    ];
+}

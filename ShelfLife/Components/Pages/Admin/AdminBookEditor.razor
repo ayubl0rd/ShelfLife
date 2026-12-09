@@ -1,0 +1,20 @@
+@page "/admin/books/new"
+@page "/admin/books/{BookId:int}"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+
+<div class="site-container page fade-in">
+    <AdminHeader Section="AdminSection.Books" Title="Add or edit book" />
+
+    <SkeletonNotice GanttTask="Book and Category CRUD"
+                    Weeks="Weeks 5 to 8"
+                    Blocks="3"
+                    Planned="@(new[]
+        {
+            "Add or edit a book’s ISBN, title, author, description, category and cover image",
+            "Add copies in each condition with a price and stock"
+        })" />
+</div>
+
+@code {
+    [Parameter] public int? BookId { get; set; }
+}

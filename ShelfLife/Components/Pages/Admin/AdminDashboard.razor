@@ -1,0 +1,16 @@
+@page "/admin"
+@attribute [Authorize(Roles = AppRoles.Admin)]
+
+<div class="site-container page fade-in">
+    <AdminHeader Section="AdminSection.Dashboard" Title="Admin dashboard" />
+
+    <SkeletonNotice GanttTask="Admin dashboard and low-stock alerts"
+                    Weeks="Weeks 11 to 12"
+                    Blocks="4"
+                    Planned="@(new[]
+        {
+            "Show orders waiting to be confirmed or shipped",
+            "Show low-stock alerts for copies with 3 or fewer left",
+            "Show total sales"
+        })" />
+</div>
